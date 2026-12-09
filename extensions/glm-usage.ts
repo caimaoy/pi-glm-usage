@@ -126,9 +126,11 @@ function toTier(item: GlmLimitItem | undefined): GlmTier | undefined {
 }
 
 function parseGlmUsage(data: GlmQuotaData): GlmUsage {
-	const tokens = (data.limits ?? []).filter(
-		(it) => String(it.type ?? "").toUpperCase() === "TOKENS_LIMIT",
-	);
+	const tokens = (data.limits ?? []).filter((it) => {
+		const type = String(it.type ?? "").toUpperCase();
+		// API now returns CREDIT_LIMIT; keep TOKENS_LIMIT for backward compat
+		return type === "CREDIT_LIMIT" || type === "TOKENS_LIMIT";
+	});
 	const pick = (unit: number): GlmTier | undefined =>
 		toTier(tokens.find((it) => Number(it.unit) === unit));
 
